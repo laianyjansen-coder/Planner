@@ -153,11 +153,20 @@ public class Avisos extends BroadcastReceiver {
             if (pi != null) { am.cancel(pi); pi.cancel(); }
         }
         Set<String> agora = new HashSet<>();
-        int[][] hs = {{0, 6, 0}, {0, 20, 0}, {0, 21, 0}, {Calendar.SUNDAY, 18, 0}};
+        JSONObject r0 = Dados.resumo(c);
+        JSONObject av = r0 == null ? null : r0.optJSONObject("av");
+        String[] chave = {"res", "hab", "chk", "plan"};
+        String[] padrao = {"06:00", "20:00", "21:00", "18:00"};
         for (int j = 0; j < FIXOS.length; j++) {
+            JSONObject o = av == null ? null : av.optJSONObject(chave[j]);
+            if (o != null && !o.optBoolean("on", true)) continue;
+            String h = o == null ? padrao[j] : o.optString("h", padrao[j]);
+            int hh, mm;
+            try { hh = Integer.parseInt(h.substring(0, 2)); mm = Integer.parseInt(h.substring(3, 5)); }
+            catch (Exception e) { hh = Integer.parseInt(padrao[j].substring(0, 2)); mm = 0; }
             int cod = 500 + j;
             Intent i = new Intent(c, Avisos.class).setAction(DISPARO).setData(Uri.parse("planner://alarme/" + cod)).putExtra("tipo", FIXOS[j]);
-            alarme(c, am, cod, proximo(hs[j][0], hs[j][1], hs[j][2]), i);
+            alarme(c, am, cod, proximo(j == 3 ? Calendar.SUNDAY : 0, hh, mm), i);
             agora.add(String.valueOf(cod));
         }
         JSONObject r = Dados.resumo(c);

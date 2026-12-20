@@ -22,6 +22,17 @@ final class Ponte {
     @JavascriptInterface
     public String pendentes() { return Dados.tirarPendentes(ctx); }
 
+    /** Tamanho da letra escolhido nas Configurações (em %). */
+    @JavascriptInterface
+    public void fonte(int pct) {
+        int v = Math.max(70, Math.min(160, pct));
+        ctx.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putInt("fonte", v).apply();
+        if (aoFonte != null) aoFonte.fonte(v);
+    }
+
+    interface Fonte { void fonte(int pct); }
+    Fonte aoFonte;
+
     @JavascriptInterface
     public void pronto() { if (aoTerminar != null) aoTerminar.pronto(); }
 }

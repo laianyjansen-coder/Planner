@@ -5,14 +5,14 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingTop="7dp" android:paddingBottom="7dp">
         <LinearLayout android:layout_width="58dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
-            <TextView android:id="@+id/a_n" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textSize="23sp" android:textColor="@color/w_title" android:fontFamily="@font/playfair_bold" android:includeFontPadding="false" />
+            <TextView android:id="@+id/a_n" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="23sp" android:textColor="@color/w_title" android:fontFamily="serif" android:includeFontPadding="false" />
             <TextView android:id="@+id/a_dias" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textSize="10sp" android:textColor="@color/w_mute" android:fontFamily="sans-serif" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
             <TextView android:id="@+id/a_nome" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textSize="15sp" android:textColor="@color/w_ink" android:fontFamily="@font/playfair_regular" android:maxLines="1" android:ellipsize="end" />
+                android:textSize="15sp" android:textColor="@color/w_ink" android:fontFamily="serif" android:maxLines="1" android:ellipsize="end" />
             <TextView android:id="@+id/a_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textSize="11.5sp" android:textColor="@color/w_mute" android:fontFamily="sans-serif" />
         </LinearLayout>
@@ -20,11 +20,11 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/a_abre" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
         android:paddingBottom="9dp" android:paddingStart="68dp" android:visibility="gone">
-        <TextView android:id="@+id/a_ok" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center"
+        <TextView android:id="@+id/a_ok" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center"
             android:background="@drawable/w_btn" android:paddingTop="7dp" android:paddingBottom="7dp" android:layout_marginEnd="8dp"
-            android:text="Cumpri hoje" android:textSize="13.5sp" android:textColor="@color/w_btnink" android:fontFamily="@font/playfair_bold" />
-        <TextView android:id="@+id/a_fal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center"
+            android:text="Cumpri hoje" android:textSize="13.5sp" android:textColor="@color/w_btnink" android:fontFamily="serif" />
+        <TextView android:id="@+id/a_fal" android:textStyle="bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="center"
             android:background="@drawable/w_btn_ok" android:paddingTop="7dp" android:paddingBottom="7dp"
-            android:text="Falhei hoje" android:textSize="13.5sp" android:textColor="@color/w_title" android:fontFamily="@font/playfair_bold" />
+            android:text="Falhei hoje" android:textSize="13.5sp" android:textColor="@color/w_title" android:fontFamily="serif" />
     </LinearLayout>
 </LinearLayout>

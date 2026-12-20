@@ -79,9 +79,11 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setAllowContentAccess(true);
-        s.setTextZoom(100);
+        s.setTextZoom(getSharedPreferences("app", MODE_PRIVATE).getInt("fonte", 100));
         s.setUserAgentString(s.getUserAgentString() + " PlannerApp");
-        web.addJavascriptInterface(new Ponte(this, null), "PlannerAndroid");
+        Ponte ponte = new Ponte(this, null);
+        ponte.aoFonte = pct -> runOnUiThread(() -> web.getSettings().setTextZoom(pct));
+        web.addJavascriptInterface(ponte, "PlannerAndroid");
 
         // Permissão para notificações (Android 13+) e agenda dos avisos
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
