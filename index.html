@@ -978,7 +978,7 @@ function renderTrabalho(t){
   const op=byPrazo(data.trabalho.filter(i=>!i.feito)),dn=data.trabalho.filter(i=>i.feito).sort((a,b)=>(b.feitoEm||0)-(a.feitoEm||0));
   $('#view').innerHTML=`<div class="tab" style="--c:${t.c}"><div class="head"><h2>${esc(t.n)}</h2><p>Demandas da DPU.</p></div>
   <section class="panel dpu"><div class="fhead"><h3>DPU</h3><span>${op.length} em aberto</span></div>
-  <form class="add dform" id="dpuadd"><label class="fl">PAJ nº<input id="dpaj" placeholder="Número do PAJ" autocomplete="off"></label><label class="fl">Providência<input id="dprov" placeholder="O que precisa ser feito" autocomplete="off"></label><label class="fl">Prazo<input id="dprazo" type="date"></label>
+  <form class="add dform" id="dpuadd"><label class="fl">PAJ nº<input id="dpaj" placeholder="Número do PAJ" autocomplete="off"></label><label class="fl">Providência<input id="dprov" placeholder="O que precisa ser feito" autocomplete="off"></label><label class="fl">Prazo <small>(opcional)</small><input id="dprazo" type="date"></label>
    <label class="fl wide">Observações<textarea id="dobs" rows="2" placeholder="Estratégias processuais, lembretes sobre o caso"></textarea></label>
    <div class="dacts wide">${imgCaps?`<label class="ghost imgbtn${DP.busy?' busy':''}">${CAM}<span>${DP.busy?'Lendo a imagem…':'Preencher por imagem'}</span><input type="file" id="dimg" accept="${esc(imgCaps.mediaTypes.join(','))}" hidden${DP.busy?' disabled':''}></label>`:''}<button>Adicionar</button></div></form>
   ${DP.msg?`<p class="imgmsg">${esc(DP.msg)}${DP.pend.length?` <button class="ghost" data-dx="rest">Adicionar as ${DP.pend.length} restantes</button>`:''}</p>`:''}
@@ -1022,10 +1022,10 @@ document.addEventListener('submit',e=>{
   const f=e.target;
   if(f.classList.contains('dedit')){e.preventDefault();e.stopPropagation();const r=f.closest('[data-did]'),it=data.trabalho.find(i=>i.id===r.dataset.did);if(!it)return;
     const v=f.prov.value.trim();if(v)it.texto=v;it.paj=f.paj.value.trim();it.data=f.prazo.value;it.obs=f.obs.value.trim();DP.edit=null;document.activeElement?.blur();render();save('trabalho',it);flash('Demanda atualizada')}
-  else if(f.id==='dpuadd'){e.preventDefault();const v=$('#dprov').value.trim(),d=$('#dprazo').value;if(!v||!d){flash(v?'Escolha o prazo':'Escreva a providência');return}
+  else if(f.id==='dpuadd'){e.preventDefault();const v=$('#dprov').value.trim(),d=$('#dprazo').value;if(!v){flash('Escreva a providência');return}
     const o={texto:v,paj:$('#dpaj').value.trim(),data:d,obs:$('#dobs').value.trim()},up=DP.up;if(!DP.pend.length){DP.up=null;DP.msg=''}
     const it=dpuNew(o,'');if(up)up.then(id=>{if(id){it.img=id;save('trabalho',it);render()}});
-    ['#dpaj','#dprov','#dprazo','#dobs'].forEach(x=>$(x).value='');render();$('#dpaj').focus();flash('Demanda adicionada para '+fmt(d))}
+    ['#dpaj','#dprov','#dprazo','#dobs'].forEach(x=>$(x).value='');render();$('#dpaj').focus();flash(d?'Demanda adicionada para '+fmt(d):'Demanda adicionada sem prazo')}
 });
 
 /* ===== Lazer ===== */
