@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'br.com.planner'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.com.planner'
+        minSdk 26
+        targetSdk 34
+        // Sobe sozinho a cada build do GitHub (permite instalar por cima sem perder nada)
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    signingConfigs {
+        app {
+            storeFile file('planner.keystore')
+            storePassword 'plannerapp'
+            keyAlias 'planner'
+            keyPassword 'plannerapp'
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig signingConfigs.app }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.app
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

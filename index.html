@@ -680,14 +680,23 @@ ul.list.cubl li{grid-template-columns:40px minmax(0,1fr) auto 30px;gap:6px}
     try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
     try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}
   let uid=null,resolveUser;const userReady=new Promise(r=>resolveUser=r);
-  /* Tela de entrada */
+  /* Tela de entrada: e-mail e senha (funciona no app Android) ou Google (só no navegador) */
+  const NOAPP=!/PlannerApp/.test(navigator.userAgent);
+  const ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Não há conta com esse e-mail. Toque em "Criar conta".','auth/email-already-in-use':'Esse e-mail já tem conta (talvez pelo Google). Toque em "Esqueci a senha" para criar uma senha para ela.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/invalid-email':'E-mail inválido.','auth/operation-not-allowed':'Ative "E-mail/senha" no Firebase: Authentication > Método de login.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet.'};
+  const em=e=>ERR[e&&e.code]||('Não deu para entrar: '+((e&&e.message)||e));
   function gate(msg){
     let g=document.getElementById('fbgate');
     if(!g){g=document.createElement('div');g.id='fbgate';document.body.appendChild(g)}
-    g.innerHTML='<div class="fbbox"><img src="icone-192.png" alt="" width="72" height="72"><h1>Planner</h1><p class="fbmsg"></p>'+(ok?'<button type="button" id="fbin">Entrar com Google</button>':'')+'</div>';
+    g.innerHTML='<div class="fbbox"><img src="icone-192.png" alt="" width="72" height="72"><h1>Planner</h1><p class="fbmsg"></p>'+(ok?'<form id="fbform"><input type="email" name="e" placeholder="E-mail" autocomplete="email" required><input type="password" name="s" placeholder="Senha" autocomplete="current-password" required minlength="6"><button type="submit">Entrar</button><div class="fblinks"><button type="button" class="fblink" id="fbnew">Criar conta</button><button type="button" class="fblink" id="fbrec">Esqueci a senha</button></div></form>'+(NOAPP?'<button type="button" id="fbin" class="fbalt">Entrar com Google</button>':''):'')+'</div>';
     g.querySelector('.fbmsg').textContent=msg;
+    const f=g.querySelector('#fbform');if(!f)return;
+    const say=t=>{g.querySelector('.fbmsg').textContent=t};
+    const val=()=>[f.e.value.trim(),f.s.value];
+    f.onsubmit=async ev=>{ev.preventDefault();const [e,s]=val();say('Entrando…');try{await auth.signInWithEmailAndPassword(e,s)}catch(x){say(em(x))}};
+    g.querySelector('#fbnew').onclick=async()=>{const [e,s]=val();if(!e||s.length<6){say('Escreva o e-mail e uma senha com 6 ou mais caracteres, e toque em "Criar conta".');return}say('Criando conta…');try{await auth.createUserWithEmailAndPassword(e,s)}catch(x){say(em(x))}};
+    g.querySelector('#fbrec').onclick=async()=>{const [e]=val();if(!e){say('Escreva o seu e-mail e toque em "Esqueci a senha".');return}try{await auth.sendPasswordResetEmail(e);say('Enviamos um link para '+e+' para criar uma nova senha.')}catch(x){say(em(x))}};
     const b=g.querySelector('#fbin');if(b)b.onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();
-      try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup/.test(e.code||''))auth.signInWithRedirect(p);else gate('Não deu para entrar: '+(e.message||e))}};
+      try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup/.test(e.code||''))auth.signInWithRedirect(p);else say(em(e))}};
   }
   function ungate(){const g=document.getElementById('fbgate');if(g)g.remove()}
   addEventListener('DOMContentLoaded',()=>{
@@ -695,7 +704,7 @@ ul.list.cubl li{grid-template-columns:40px minmax(0,1fr) auto 30px;gap:6px}
     auth.getRedirectResult().catch(()=>{});
     auth.onAuthStateChanged(u=>{
       if(u){if(uid&&uid!==u.uid){location.reload();return}uid=u.uid;ungate();resolveUser(u)}
-      else{if(uid){location.reload();return}gate('Entre com a sua conta Google para ver e sincronizar os seus dados.')}
+      else{if(uid){location.reload();return}gate('Entre com o seu e-mail e senha. No primeiro acesso, toque em "Criar conta". Use o mesmo login no celular e no computador.')}
     });
   });
   /* Arquivos (fotos e PDFs) guardados no Firestore em partes */
@@ -745,7 +754,7 @@ ul.list.cubl li{grid-template-columns:40px minmax(0,1fr) auto 30px;gap:6px}
   window.claude={use:name=>api[name]?api[name]():Promise.resolve(null)};
 })();
 </script>
-<style>#fbgate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);padding:24px}#fbgate .fbbox{max-width:360px;text-align:center;display:grid;gap:14px;justify-items:center}#fbgate img{border-radius:18px}#fbgate h1{margin:0;font-size:2rem}#fbgate p{margin:0;color:var(--mute)}#fbgate button{background:var(--btn);color:var(--btnink);border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}</style>
+<style>#fbgate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);padding:24px}#fbgate .fbbox{max-width:360px;text-align:center;display:grid;gap:14px;justify-items:center}#fbgate img{border-radius:18px}#fbgate h1{margin:0;font-size:2rem}#fbgate p{margin:0;color:var(--mute)}#fbgate button{background:var(--btn);color:var(--btnink);border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}#fbform{display:grid;gap:10px;width:min(320px,86vw)}#fbform input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.fblinks{display:flex;justify-content:space-between}#fbgate .fblink{background:none;color:var(--ink);padding:6px 2px;font-weight:500;text-decoration:underline}#fbgate .fbalt{background:transparent;color:var(--ink);border:1px solid var(--line)}</style>
 </head>
 <body>
 <div class="app" id="app">
