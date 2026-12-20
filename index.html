@@ -3002,6 +3002,61 @@ render();
     }catch(e){flash(e&&e.message==='formato'?'Esse arquivo não é uma exportação do Planner':'Não deu para importar: '+(e&&e.message||e))}
     finally{sp.textContent=t0}};
 })();
+
+/* Widget Android "Hoje": manda os dados do dia para o app e aplica os checks feitos no widget */
+(()=>{const A=window.PlannerAndroid;if(!A)return;
+  const short=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
+  function snap(){
+    const t0=today(),all=[];
+    AX.forEach(t=>t.k!=='trabalho'&&t.k!=='lazer'&&data[t.k].forEach(i=>(t.k!=='alimentacao'||alCat(i)==='compra')&&((t.k!=='saude'&&t.k!=='atividade'&&t.k!=='estudos')||!i.cat)&&all.push({t,i})));
+    const foco=all.filter(({i})=>i.data&&i.data<=t0&&(!i.feito||doneToday(i))).sort((a,b)=>(a.i.feito-b.i.feito)||(a.i.data<b.i.data?-1:1));
+    const pr=i=>+i.prio||2;
+    const pend=foco.filter(f=>!f.i.feito).sort((a,b)=>(pr(a.i)-pr(b.i))||(a.i.data<b.i.data?-1:a.i.data>b.i.data?1:0));
+    const shown=[...pend.slice(0,3),...foco.filter(f=>f.i.feito)];
+    const ag=remOn(t0).slice().sort((a,b)=>(a.hora||'99')<(b.hora||'99')?-1:1).slice(0,3).map(l=>({t:short(l.texto,40),h:l.hora||'',c:(CAT[l.cat]||CAT.outros).c}));
+    const op=byPrazo(data.trabalho.filter(i=>!i.feito)).slice(0,3),dn=data.trabalho.filter(doneToday);
+    const dpu=[...op,...dn].map(i=>({k:'trabalho',id:i.id,t:short(i.texto,40),f:!!i.feito,late:!!(i.data&&!i.feito&&i.data<=t0),
+      s:[i.paj?'PAJ '+i.paj:'',i.data?(i.data===t0?'hoje':fmt(i.data)):''].filter(Boolean).join(' · ')}));
+    let hab=null;try{
+      const h=habAtivo();let cr=null;
+      if(h){const days=habDays(h),m=habMeta(h)||1,f=(h.feitos||[]).filter(x=>days.includes(x)).length,dn=(h.feitos||[]).includes(t0),pode=!!(habToday(h)||dn);
+        cr={id:h.id,nome:short(h.nome,40),f,m,pct:Math.min(100,Math.round(f/m*100)),dn,pode,sub:f+' de '+m+' · '+(dn?'cumprido hoje':pode?'hoje ainda não':'hoje não é dia')}}
+      const ab=abList().filter(x=>!x.venceu).slice(0,4).map(x=>{const n=abDiasSem(x),rec=abRecorde(x);return {id:x.id,nome:short(x.nome,40),n,rel:(x.recaidas||[]).includes(t0),sub:rec>n?'recorde: '+rec+' dias':'é o seu recorde'}});
+      hab={cr,ab}}catch(e){}
+    /* avisos dos próximos 7 dias (o app Android agenda) */
+    const ev=[];try{
+      const base=parse(t0);
+      for(let i=0;i<7;i++){const dd=ymd(addDays(base,i));
+        remOn(dd).forEach(l=>{if(l.hora&&/^\d{2}:\d{2}$/.test(l.hora))ev.push({t:dd+'T'+l.hora,ti:l.texto,tx:'Lembrete · '+l.hora,aba:'tarefas'})});
+        try{dosesOn(dd).forEach(x=>{if(x.h&&!x.ok)ev.push({t:dd+'T'+x.h,ti:'Remédio: '+x.r.texto,tx:(x.r.dose?x.r.dose+' · ':'')+x.h,aba:'saude'})})}catch(e){}
+        const dp=data.trabalho.filter(j=>!j.feito&&j.data===dd);
+        if(dp.length)ev.push({t:dd+'T08:00',ti:dp.length>1?dp.length+' prazos da DPU hoje':'Prazo da DPU hoje',tx:dp.map(j=>(j.paj?'PAJ '+j.paj+': ':'')+j.texto).join(' · '),aba:'trabalho'});
+      }}catch(e){}
+    let planPend=false;try{const n=parse(t0),sun=addDays(n,(7-n.getDay())%7);planPend=!meta(ymd(addDays(mondayOf(sun),7))).planejada}catch(e){}
+    const d=new Date(),wd=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''),mo=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+    return {dia:t0,data:(wd+', '+d.getDate()+' '+mo).toUpperCase(),feitos:foco.length-pend.length,total:foco.length,mais:Math.max(0,pend.length-3),
+      foco:shown.map(({t,i})=>({k:t.k,id:i.id,t:short(i.texto,40),f:!!i.feito,tag:(PRIO[pr(i)]||PRIO[2]).n,c:(PRIO[pr(i)]||PRIO[2]).c})),ag,dpu,hab,ev:ev.slice(0,80),planPend,em:Date.now()};
+  }
+  let tm=null,last='';
+  function push(){clearTimeout(tm);tm=setTimeout(()=>{if(!online)return;try{const s=JSON.stringify(snap()),k=s.replace(/"em":\d+/,'');if(k!==last){last=k;A.salvar(s)}}catch(e){}},400)}
+  async function aplicar(){
+    let p=[];try{p=JSON.parse(A.pendentes()||'[]')}catch(e){}
+    const jobs=[];
+    for(const x of p){
+      if(x.k==='hab'){const i=data.habitos.findIndex(h=>h.id===x.id);if(i<0)continue;const h=data.habitos[i],d0=today(),fs=new Set(h.feitos||[]);if(fs.has(d0)===!!x.f)continue;
+        x.f?fs.add(d0):fs.delete(d0);const nh={...h,feitos:[...fs].sort()};data.habitos[i]=nh;jobs.push(put('habitos',nh.id,strip(nh)));continue}
+      if(x.k==='ab'){const i=data.habitos.findIndex(h=>h.id===x.id);if(i<0)continue;const h=data.habitos[i],d0=today(),rs=new Set(h.recaidas||[]);if(rs.has(d0)===!!x.f)continue;
+        x.f?rs.add(d0):rs.delete(d0);const nh={...h,recaidas:[...rs].sort()};data.habitos[i]=nh;jobs.push(put('habitos',nh.id,strip(nh)));continue}
+      const it=data[x.k]?.find(i=>i.id===x.id);if(!it||!!it.feito===!!x.f)continue;
+      it.feito=!!x.f;it.feitoEm=x.f?(x.em||Date.now()):0;jobs.push(save(x.k,it))}
+    if(jobs.length){render();await Promise.allSettled(jobs)}
+  }
+  const r0=render;render=function(){r0.apply(this,arguments);push()};
+  /* espera sincronizar, aplica checks do widget e avisa o app */
+  let tries=0;(function wait(){if(online){aplicar().then(()=>{last='';push();setTimeout(()=>{try{A.pronto()}catch(e){}},1200)});return}if(++tries<120)setTimeout(wait,250)})();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online)aplicar()});
+  window.PLANNER_WIDGET={aplicar,snap};
+})();
 }
 
 /* Instalar como app no computador (Claude desktop) */
