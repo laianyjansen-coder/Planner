@@ -753,6 +753,8 @@ ul.list.cubl li{grid-template-columns:40px minmax(0,1fr) auto 30px;gap:6px}
   async function gem(parts,json){
     const body={contents:[{role:'user',parts}],generationConfig:json?{responseMimeType:'application/json'}:{}};
     let last;
+    for(let volta=0;volta<2;volta++){
+    if(volta){if(!last||last.code==='model')break;await new Promise(r=>setTimeout(r,4000))}
     for(const m of MODELS){
       let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);
       try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':iaKey},body:JSON.stringify(body),signal:ac.signal})}
@@ -761,12 +763,13 @@ ul.list.cubl li{grid-template-columns:40px minmax(0,1fr) auto 30px;gap:6px}
       if(r.status===404){last={code:'model',message:'IA: nenhum modelo do Gemini disponível para a sua chave.'};continue}
       const j=await r.json().catch(()=>({}));
       const err=x=>{aviso(x.message);return x};
-      if(r.status===429)throw err({code:'rate_limited',message:'IA: limite de uso do Gemini atingido. Espere um pouco.'});
-      if(r.status===400&&/API key|API_KEY/i.test(JSON.stringify(j)))throw err({code:'not_granted',message:'IA: chave do Gemini inválida. Confira em Menu > IA (Gemini).'});
-      if(r.status===401||r.status===403)throw err({code:'not_granted',message:'IA: a chave foi recusada pelo Google ('+((j.error&&j.error.status)||r.status)+'). Confira em Menu > IA (Gemini).'});
+      if(r.status===429){last={code:'rate_limited',message:'IA: limite de uso do Gemini atingido. Espere um pouco e tente de novo.'};continue}
+      if(r.status===500||r.status===503||r.status===504){last={code:'busy',message:'IA: o Gemini está sobrecarregado agora. Tente de novo em alguns minutos.'};continue}
+      if(r.status===400&&/API key|API_KEY/i.test(JSON.stringify(j)))throw err({code:'not_granted',message:'IA: chave do Gemini inválida. Confira em Menu > Configurações.'});
+      if(r.status===401||r.status===403)throw err({code:'not_granted',message:'IA: a chave foi recusada pelo Google ('+((j.error&&j.error.status)||r.status)+'). Confira em Menu > Configurações.'});
       if(!r.ok)throw err({code:'error',message:'IA: '+((j.error&&j.error.message)||('erro '+r.status))});
       return ((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('');
-    }
+    }}
     aviso(last.message);throw last;
   }
   const IMGT=['image/jpeg','image/png','image/webp','image/heic','image/heif'];
