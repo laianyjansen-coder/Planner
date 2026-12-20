@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FDFAFD</color>
+    <color name="w_ink">#2B1F2E</color>
+    <color name="w_title">#4B2E52</color>
+    <color name="w_mute">#8A7D8C</color>
+    <color name="w_done">#9C90A0</color>
+    <color name="w_line">#EFE6EF</color>
+    <color name="w_track">#EEE4EF</color>
+    <color name="w_fill">#4B2E52</color>
+    <color name="w_box">#A78CAB</color>
+    <color name="w_late">#B0506A</color>
+    <color name="w_dpu">#7A5C58</color>
+    <color name="w_hab">#6E5A8A</color>
+    <color name="w_btn">#4B2E52</color>
+    <color name="w_btnink">#FFFFFF</color>
+    <color name="w_soft">#F1E8F2</color>
+</resources>

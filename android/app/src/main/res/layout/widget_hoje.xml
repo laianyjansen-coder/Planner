@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/w_bg"
+    android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+        <TextView android:id="@+id/w_titulo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Hoje" android:textSize="21sp" android:textColor="@color/w_title" android:fontFamily="@font/playfair_bold" />
+        <TextView android:id="@+id/w_data" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="end" android:textSize="11sp" android:letterSpacing="0.04" android:textColor="@color/w_mute"
+            android:fontFamily="@font/playfair_regular" android:maxLines="1" android:paddingBottom="3dp" android:text="" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/w_barra" style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp" android:layout_marginBottom="4dp"
+        android:max="100" android:progress="0" android:progressDrawable="@drawable/w_prog" />
+    <LinearLayout android:id="@+id/w_lista" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="10dp"
+            android:text="Abra o Planner uma vez para carregar o seu dia." android:textSize="14sp" android:textColor="@color/w_mute"
+            android:fontFamily="@font/playfair_regular" />
+    </LinearLayout>
+</LinearLayout>

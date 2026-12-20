@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_desc">Foco de hoje, agenda e prazos da DPU</string>
+    <string name="w_desc_hab">Hábito a criar e hábitos a abandonar</string>
+    <string name="w_desc_mini">Versão compacta para a tela de bloqueio</string>
+</resources>
