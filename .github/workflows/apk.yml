@@ -1,0 +1,43 @@
+name: Gerar app Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gerar-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Aplicativo Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Renomear APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk Planner.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Planner-apk
+          path: Planner.apk
+      - name: Publicar nos Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Planner 1.0.${{ github.run_number }}
+          make_latest: true
+          files: Planner.apk
